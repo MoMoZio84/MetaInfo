@@ -1,0 +1,374 @@
+<Window x:Class="MediaInfo.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="MediaInfo" Height="700" Width="1050" MinHeight="550" MinWidth="800"
+        AllowDrop="True"
+        Drop="Window_Drop"
+        DragOver="Window_DragOver">
+
+    <Window.Resources>
+
+        <!-- ── TextBox styles ─────────────────────────────────────────── -->
+        <Style x:Key="ValueStyle" TargetType="TextBox">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource ForegroundBrush}"/>
+            <Setter Property="SelectionBrush" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="4,2"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,2"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="3">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Margin="{TemplateBinding Padding}"
+                                          Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ReadOnlyValueStyle" TargetType="TextBox" BasedOn="{StaticResource ValueStyle}">
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="Background" Value="{DynamicResource ReadOnlyBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+        </Style>
+
+        <!-- ── Label style ────────────────────────────────────────────── -->
+        <Style x:Key="LabelStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,2,8,2"/>
+        </Style>
+
+        <Style x:Key="SectionHeader" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Margin" Value="0,12,0,4"/>
+        </Style>
+
+        <!-- ── Button style ───────────────────────────────────────────── -->
+        <Style x:Key="ToolbarButton" TargetType="Button">
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource ButtonBgBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource ButtonHoverBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ── Menu styles ────────────────────────────────────────────── -->
+        <Style TargetType="Menu">
+            <Setter Property="Background" Value="{DynamicResource MenuBgBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+        </Style>
+        <Style TargetType="MenuItem">
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource MenuBgBrush}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <Border x:Name="bd"
+                                Background="{TemplateBinding Background}"
+                                BorderThickness="0"
+                                Padding="8,4">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="Icon"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="Shortcut"/>
+                                    <ColumnDefinition Width="13"/>
+                                </Grid.ColumnDefinitions>
+                                <ContentPresenter x:Name="Icon" Grid.Column="0"
+                                                  ContentSource="Icon"
+                                                  SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                                                  VerticalAlignment="Center"
+                                                  Width="16" Height="16" Margin="0,0,6,0"/>
+                                <ContentPresenter x:Name="HeaderHost" Grid.Column="1"
+                                                  ContentSource="Header"
+                                                  RecognizesAccessKey="True"
+                                                  VerticalAlignment="Center"/>
+                                <TextBlock x:Name="InputGestureText" Grid.Column="2"
+                                           Text="{TemplateBinding InputGestureText}"
+                                           Foreground="{DynamicResource SecondaryTextBrush}"
+                                           Margin="16,0,0,0" VerticalAlignment="Center"/>
+                                <Path x:Name="Arrow" Grid.Column="3"
+                                      Data="M 0 0 L 4 4 L 0 8 Z"
+                                      Fill="{DynamicResource SecondaryTextBrush}"
+                                      VerticalAlignment="Center" HorizontalAlignment="Right"
+                                      Visibility="Collapsed"/>
+                                <Popup x:Name="Popup" Placement="Right"
+                                       IsOpen="{TemplateBinding IsSubmenuOpen}"
+                                       AllowsTransparency="True" Focusable="False"
+                                       PopupAnimation="Fade">
+                                    <Border Background="{DynamicResource MenuBgBrush}"
+                                            BorderBrush="{DynamicResource BorderBrush}"
+                                            BorderThickness="1"
+                                            SnapsToDevicePixels="True">
+                                        <StackPanel IsItemsHost="True" Grid.IsSharedSizeScope="True"/>
+                                    </Border>
+                                </Popup>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Role" Value="TopLevelHeader">
+                                <Setter TargetName="Popup" Property="Placement" Value="Bottom"/>
+                                <Setter TargetName="Arrow" Property="Visibility" Value="Collapsed"/>
+                            </Trigger>
+                            <Trigger Property="HasItems" Value="True">
+                                <Setter TargetName="Arrow" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource MenuHighlightBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="HeaderHost" Property="TextElement.FontWeight" Value="Bold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ── Separator style ──────────────────────────────────────── -->
+        <Style TargetType="Separator">
+            <Setter Property="Background" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="Height" Value="1"/>
+            <Setter Property="Margin" Value="4,2"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Separator">
+                        <Border Background="{TemplateBinding Background}"
+                                Height="{TemplateBinding Height}"
+                                Margin="{TemplateBinding Margin}"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ── TabControl / TabItem styles ───────────────────────────── -->
+        <Style TargetType="TabControl">
+            <Setter Property="Background" Value="{DynamicResource BackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="0,1,0,0"/>
+        </Style>
+
+        <Style TargetType="TabItem">
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource TabUnselectedBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1,1,1,0"
+                                CornerRadius="4,4,0,0"
+                                Margin="2,2,2,0"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter ContentSource="Header"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              TextElement.Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource TabSelectedBrush}"/>
+                                <Setter TargetName="bd" Property="BorderThickness" Value="1,1,1,0"/>
+                                <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+                                <Setter Property="Panel.ZIndex" Value="1"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource MenuHighlightBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ── ScrollViewer ───────────────────────────────────────────── -->
+        <Style TargetType="ScrollViewer">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+
+        <!-- ── StatusBar ──────────────────────────────────────────────── -->
+        <Style TargetType="StatusBar">
+            <Setter Property="Background" Value="{DynamicResource StatusBgBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+        </Style>
+
+    </Window.Resources>
+
+    <DockPanel Background="{DynamicResource BackgroundBrush}">
+
+        <!-- ── Menu bar ──────────────────────────────────────────────── -->
+        <Menu DockPanel.Dock="Top">
+            <MenuItem x:Name="MenuFile" Header="_File">
+                <MenuItem x:Name="MenuOpen"  Header="_Open..."        InputGestureText="Ctrl+O" Click="MenuOpen_Click"/>
+                <Separator/>
+                <MenuItem x:Name="MenuSave"  Header="_Save Metadata"  InputGestureText="Ctrl+S"
+                          Click="MenuSave_Click" IsEnabled="False"/>
+                <Separator/>
+                <MenuItem x:Name="MenuExit"  Header="_Exit"           Click="MenuExit_Click"/>
+            </MenuItem>
+            <MenuItem x:Name="MenuLanguage" Header="_Language"/>
+            <MenuItem x:Name="MenuView"     Header="_View">
+                <MenuItem x:Name="MenuThemeSystem" Header="_System theme" Tag="System" Click="MenuTheme_Click"/>
+                <MenuItem x:Name="MenuThemeLight"  Header="_Light theme"  Tag="Light"  Click="MenuTheme_Click"/>
+                <MenuItem x:Name="MenuThemeDark"   Header="_Dark theme"   Tag="Dark"   Click="MenuTheme_Click"/>
+            </MenuItem>
+            <MenuItem x:Name="MenuHelp" Header="_Help">
+                <MenuItem x:Name="MenuSettings" Header="_Settings" Click="MenuSettings_Click"/>
+                <Separator/>
+                <MenuItem x:Name="MenuAbout" Header="_About" Click="MenuAbout_Click"/>
+            </MenuItem>
+        </Menu>
+
+        <!-- ── Status bar ────────────────────────────────────────────── -->
+        <StatusBar DockPanel.Dock="Bottom">
+            <StatusBarItem>
+                <TextBlock x:Name="StatusText" FontSize="11" Text="Ready"/>
+            </StatusBarItem>
+        </StatusBar>
+
+        <!-- ── Main content ──────────────────────────────────────────── -->
+        <Grid x:Name="MainGrid">
+
+            <!-- Drop zone -->
+            <Border x:Name="DropZone" Background="{DynamicResource BackgroundBrush}">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock Text="🎬" FontSize="72" HorizontalAlignment="Center" Margin="0,0,0,16"/>
+                    <TextBlock x:Name="DropZoneText" FontSize="16" TextAlignment="Center"
+                               Foreground="{DynamicResource SecondaryTextBrush}" HorizontalAlignment="Center"/>
+                    <Border Height="2" Width="220" Margin="0,24,0,0"
+                            Background="{DynamicResource BorderBrush}" CornerRadius="1"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Media content -->
+            <Grid x:Name="MediaContent" Visibility="Collapsed">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="240" MinWidth="180" MaxWidth="400"/>
+                    <ColumnDefinition Width="5"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Left panel -->
+                <DockPanel Grid.Column="0" Background="{DynamicResource SurfaceBrush}"
+                           LastChildFill="True">
+                    <!-- Preview -->
+                    <Border DockPanel.Dock="Top" Height="200" Margin="8,8,8,0"
+                            Background="{DynamicResource BackgroundBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                            CornerRadius="4">
+                        <Grid>
+                            <Image x:Name="ImagePreview" Stretch="Uniform" Margin="4" Visibility="Collapsed"/>
+                            <StackPanel x:Name="AudioPreview" Visibility="Collapsed"
+                                        HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock Text="🎵" FontSize="52" HorizontalAlignment="Center"/>
+                                <Image x:Name="ArtworkPreview" MaxHeight="110" MaxWidth="190"
+                                       Stretch="Uniform" Margin="4" Visibility="Collapsed"/>
+                            </StackPanel>
+                            <StackPanel x:Name="VideoPreview" Visibility="Collapsed"
+                                        HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock Text="🎬" FontSize="52" HorizontalAlignment="Center"/>
+                                <Image x:Name="VideoArtworkPreview" MaxHeight="110" MaxWidth="190"
+                                       Stretch="Uniform" Margin="4" Visibility="Collapsed"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- File summary -->
+                    <ScrollViewer DockPanel.Dock="Top" VerticalScrollBarVisibility="Auto" Margin="8">
+                        <StackPanel>
+                            <TextBlock x:Name="LblFileName" Style="{StaticResource SectionHeader}"
+                                       TextWrapping="Wrap"/>
+                            <Grid Margin="0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/>
+                                </Grid.RowDefinitions>
+                                <TextBlock x:Name="LblFileNameLabel"   Grid.Row="0" Grid.Column="0" Style="{StaticResource LabelStyle}"/>
+                                <TextBox   x:Name="TxtFileName"        Grid.Row="0" Grid.Column="1" Style="{StaticResource ReadOnlyValueStyle}" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="LblFileSizeLabel"   Grid.Row="1" Grid.Column="0" Style="{StaticResource LabelStyle}"/>
+                                <TextBox   x:Name="TxtFileSize"        Grid.Row="1" Grid.Column="1" Style="{StaticResource ReadOnlyValueStyle}"/>
+                                <TextBlock x:Name="LblFileDateLabel"   Grid.Row="2" Grid.Column="0" Style="{StaticResource LabelStyle}"/>
+                                <TextBox   x:Name="TxtFileDate"        Grid.Row="2" Grid.Column="1" Style="{StaticResource ReadOnlyValueStyle}"/>
+                                <TextBlock x:Name="LblFileFormatLabel" Grid.Row="3" Grid.Column="0" Style="{StaticResource LabelStyle}"/>
+                                <TextBox   x:Name="TxtFileFormat"      Grid.Row="3" Grid.Column="1" Style="{StaticResource ReadOnlyValueStyle}"/>
+                            </Grid>
+                            <TextBlock x:Name="TxtQuickInfo" FontSize="12" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+
+                <!-- Splitter -->
+                <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch"
+                              Background="{DynamicResource BorderBrush}" Cursor="SizeWE"/>
+
+                <!-- Right panel -->
+                <DockPanel Grid.Column="2">
+                    <!-- Toolbar -->
+                    <Border DockPanel.Dock="Top" Padding="10,7"
+                            Background="{DynamicResource SurfaceBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
+                        <StackPanel x:Name="BtnToolbarPanel" Orientation="Horizontal">
+                            <Button x:Name="BtnSave" Style="{StaticResource ToolbarButton}"
+                                    Click="MenuSave_Click" IsEnabled="False">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="💾 " FontSize="13"/>
+                                    <TextBlock x:Name="BtnSaveText"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Tabs -->
+                    <TabControl x:Name="TabsMedia"/>
+                </DockPanel>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</Window>

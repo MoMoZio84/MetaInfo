@@ -1,0 +1,23 @@
+<Application x:Class="MediaInfo.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <!-- Global fallback brushes - overwritten at runtime by ThemeService -->
+        <SolidColorBrush x:Key="BackgroundBrush"    Color="#F3F3F3"/>
+        <SolidColorBrush x:Key="SurfaceBrush"       Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="ForegroundBrush"    Color="#141414"/>
+        <SolidColorBrush x:Key="SecondaryTextBrush" Color="#5A5A5A"/>
+        <SolidColorBrush x:Key="AccentBrush"        Color="#005FB8"/>
+        <SolidColorBrush x:Key="BorderBrush"        Color="#C8C8C8"/>
+        <SolidColorBrush x:Key="ReadOnlyBrush"      Color="#F6F6F6"/>
+        <SolidColorBrush x:Key="MenuBgBrush"        Color="#F9F9F9"/>
+        <SolidColorBrush x:Key="MenuHighlightBrush" Color="#D2E6FF"/>
+        <SolidColorBrush x:Key="TabSelectedBrush"   Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="TabUnselectedBrush" Color="#E8E8E8"/>
+        <SolidColorBrush x:Key="ButtonBgBrush"      Color="#EEEEEE"/>
+        <SolidColorBrush x:Key="ButtonHoverBrush"   Color="#DCEBFF"/>
+        <SolidColorBrush x:Key="StatusBgBrush"      Color="#F0F0F0"/>
+        <SolidColorBrush x:Key="SurfaceAltBrush"    Color="#F8F8F8"/>
+    </Application.Resources>
+</Application>
