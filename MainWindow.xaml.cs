@@ -3,10 +3,7 @@ using MediaInfo.Localization;
 using MediaInfo.Models;
 using MediaInfo.Services;
 using Microsoft.Win32;
-using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -80,6 +77,7 @@ namespace MediaInfo
                 });
                 ApplyTheme();
                 UpdateThemeMenuChecks();
+                RefreshTabHeaders();
                 if (_currentMedia != null) PopulateUI(_currentMedia);
             }
         }
@@ -257,11 +255,11 @@ namespace MediaInfo
             {
                 Style   = (Style)Resources["ToolbarButton"],
                 Margin  = new Thickness(8, 0, 0, 0),
-                ToolTip = isMusic ? "Search MusicBrainz for metadata" : "Search TMDb for metadata"
+                ToolTip = isMusic ? "Search iTunes for metadata" : "Search TMDb for metadata"
             };
             var sp = new StackPanel { Orientation = Orientation.Horizontal };
             sp.Children.Add(new TextBlock { Text = isMusic ? "🎵 " : "🎬 ", FontSize = 13 });
-            sp.Children.Add(new TextBlock { Text = isMusic ? "MusicBrainz..." : "TMDb..." });
+            sp.Children.Add(new TextBlock { Text = isMusic ? "iTunes..." : "TMDb..." });
             _btnOnlineSearch.Content = sp;
             _btnOnlineSearch.Click  += BtnOnlineSearch_Click;
             BtnToolbarPanel.Children.Add(_btnOnlineSearch);
@@ -383,12 +381,25 @@ namespace MediaInfo
                 Padding = new Thickness(12),
                 Content = content
             };
+            // Use TextBlock as Header so Foreground is always respected,
+            // regardless of whether the tab is selected or not
+            var headerBlock = new TextBlock
+            {
+                Text       = header,
+                Foreground = (SolidColorBrush)Application.Current.Resources["ForegroundBrush"]
+            };
             return new TabItem
             {
-                Header = header,
-                Content = scroll,
-                Foreground = (SolidColorBrush)Resources["ForegroundBrush"]
+                Header  = headerBlock,
+                Content = scroll
             };
+        }
+
+        private void RefreshTabHeaders()
+        {
+            var fg = (SolidColorBrush)Application.Current.Resources["ForegroundBrush"];
+            foreach (TabItem tab in TabsMedia.Items)
+                if (tab.Header is TextBlock tb) tb.Foreground = fg;
         }
 
         private UIElement BuildImageGeneralTab(MediaFile media)
@@ -933,7 +944,7 @@ namespace MediaInfo
             }
 
             _isDirty = true;
-            StatusText.Text = $"Metadata from {(isMusic ? "MusicBrainz" : "TMDb")} applied. Save to write to file.";
+            StatusText.Text = $"Metadata from {(isMusic ? "iTunes" : "TMDb")} applied. Save to write to file.";
         }
 
         protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
@@ -949,5 +960,10 @@ namespace MediaInfo
         }
 
         #endregion
+
+        private void MenuFile_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
     }
 }

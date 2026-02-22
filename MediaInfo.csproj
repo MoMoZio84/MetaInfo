@@ -9,6 +9,7 @@
     <AssemblyName>MediaInfo</AssemblyName>
     <RootNamespace>MediaInfo</RootNamespace>
     <Version>1.1.0</Version>
+    <ApplicationIcon>Resources\icon.ico</ApplicationIcon>
     <PublishSingleFile>true</PublishSingleFile>
     <SelfContained>true</SelfContained>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>

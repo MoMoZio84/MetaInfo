@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace MediaInfo.Models
 {
-    public enum OnlineSourceType { TMDb, MusicBrainz }
+    public enum OnlineSourceType { TMDb, MusicBrainz, iTunes }
 
     /// <summary>A single search result from an online database.</summary>
     public class OnlineSearchResult

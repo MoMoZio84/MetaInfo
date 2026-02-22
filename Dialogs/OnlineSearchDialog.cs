@@ -15,7 +15,7 @@ using System.IO;
 namespace MediaInfo.Dialogs
 {
     /// <summary>
-    /// Dialog: search TMDb or MusicBrainz, pick a result, choose a cover, apply to MediaFile.
+    /// Dialog: search TMDb or iTunes, pick a result, choose a cover, apply to MediaFile.
     /// </summary>
     public class OnlineSearchDialog : Window
     {
@@ -49,7 +49,7 @@ namespace MediaInfo.Dialogs
         public OnlineSearchDialog(bool isMusicFile, string suggestedQuery = "")
         {
             _isMusicFile = isMusicFile;
-            Title  = isMusicFile ? "Search MusicBrainz" : "Search TMDb";
+            Title  = isMusicFile ? "Search iTunes" : "Search TMDb";
             Width  = 860;
             Height = 640;
             MinWidth  = 700;
@@ -81,7 +81,7 @@ namespace MediaInfo.Dialogs
             };
             _searchBox.KeyDown += (_, e) => { if (e.Key == Key.Enter) DoSearch(); };
 
-            _btnSearch = MakeButton(isMusicFile ? "🔍 Search MusicBrainz" : "🔍 Search TMDb", isAccent: true);
+            _btnSearch = MakeButton(isMusicFile ? "🔍 Search iTunes" : "🔍 Search TMDb", isAccent: true);
             _btnSearch.Width  = 180;
             _btnSearch.Margin = new Thickness(8, 0, 0, 0);
             _btnSearch.Click += (_, _) => DoSearch();
@@ -267,7 +267,7 @@ namespace MediaInfo.Dialogs
             try
             {
                 _results = _isMusicFile
-                    ? await MusicBrainzService.SearchAsync(query)
+                    ? await ItunesService.SearchAsync(query)
                     : await TmdbService.SearchAsync(query);
 
                 foreach (var r in _results)
@@ -333,7 +333,7 @@ namespace MediaInfo.Dialogs
             try
             {
                 _fetchedMeta = _isMusicFile
-                    ? await MusicBrainzService.FetchDetailsAsync(result.Id)
+                    ? await ItunesService.FetchDetailsAsync(result.Id)
                     : await TmdbService.FetchDetailsAsync(result.Id);
 
                 // Fill text detail
@@ -480,7 +480,7 @@ namespace MediaInfo.Dialogs
                 try
                 {
                     SelectedCover = _isMusicFile
-                        ? await MusicBrainzService.DownloadImageAsync(_selectedCoverUrl)
+                        ? await ItunesService.DownloadImageAsync(_selectedCoverUrl)
                         : await TmdbService.DownloadImageAsync(_selectedCoverUrl);
 
                     SelectedCoverMime = _selectedCoverUrl.EndsWith(".png", StringComparison.OrdinalIgnoreCase)

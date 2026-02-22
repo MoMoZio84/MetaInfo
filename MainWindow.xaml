@@ -105,58 +105,110 @@
                         <Border x:Name="bd"
                                 Background="{TemplateBinding Background}"
                                 BorderThickness="0"
-                                Padding="8,4">
+                                SnapsToDevicePixels="True">
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" SharedSizeGroup="Icon"/>
+                                    <ColumnDefinition Width="30"/>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto" SharedSizeGroup="Shortcut"/>
-                                    <ColumnDefinition Width="13"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="12"/>
                                 </Grid.ColumnDefinitions>
-                                <ContentPresenter x:Name="Icon" Grid.Column="0"
+
+                                <!-- Icon -->
+                                <ContentPresenter x:Name="Icon"
+                                                  Grid.Column="0"
                                                   ContentSource="Icon"
-                                                  SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                                                  Width="16" Height="16"
+                                                  HorizontalAlignment="Center"
                                                   VerticalAlignment="Center"
-                                                  Width="16" Height="16" Margin="0,0,6,0"/>
-                                <ContentPresenter x:Name="HeaderHost" Grid.Column="1"
+                                                  Margin="6,4,0,4"/>
+
+                                <!-- Checkmark (for IsChecked) -->
+                                <TextBlock x:Name="CheckMark"
+                                           Grid.Column="0"
+                                           Text="✓"
+                                           FontSize="11"
+                                           Foreground="{DynamicResource AccentBrush}"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           Visibility="Collapsed"/>
+
+                                <!-- Header text -->
+                                <ContentPresenter x:Name="HeaderHost"
+                                                  Grid.Column="1"
                                                   ContentSource="Header"
                                                   RecognizesAccessKey="True"
-                                                  VerticalAlignment="Center"/>
-                                <TextBlock x:Name="InputGestureText" Grid.Column="2"
+                                                  HorizontalAlignment="Left"
+                                                  VerticalAlignment="Center"
+                                                  Margin="2,5,12,5"
+                                                  TextElement.Foreground="{DynamicResource ForegroundBrush}"/>
+
+                                <!-- Keyboard shortcut -->
+                                <TextBlock x:Name="Gesture"
+                                           Grid.Column="2"
                                            Text="{TemplateBinding InputGestureText}"
                                            Foreground="{DynamicResource SecondaryTextBrush}"
-                                           Margin="16,0,0,0" VerticalAlignment="Center"/>
-                                <Path x:Name="Arrow" Grid.Column="3"
+                                           FontSize="11"
+                                           HorizontalAlignment="Right"
+                                           VerticalAlignment="Center"
+                                           Margin="0,5,8,5"/>
+
+                                <!-- Submenu arrow -->
+                                <Path x:Name="Arrow"
+                                      Grid.Column="3"
                                       Data="M 0 0 L 4 4 L 0 8 Z"
                                       Fill="{DynamicResource SecondaryTextBrush}"
-                                      VerticalAlignment="Center" HorizontalAlignment="Right"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"
                                       Visibility="Collapsed"/>
-                                <Popup x:Name="Popup" Placement="Right"
+
+                                <!-- Submenu popup -->
+                                <Popup x:Name="Popup"
+                                       Placement="Right"
                                        IsOpen="{TemplateBinding IsSubmenuOpen}"
-                                       AllowsTransparency="True" Focusable="False"
+                                       AllowsTransparency="True"
+                                       Focusable="False"
                                        PopupAnimation="Fade">
                                     <Border Background="{DynamicResource MenuBgBrush}"
                                             BorderBrush="{DynamicResource BorderBrush}"
                                             BorderThickness="1"
+                                            MinWidth="160"
                                             SnapsToDevicePixels="True">
-                                        <StackPanel IsItemsHost="True" Grid.IsSharedSizeScope="True"/>
+                                        <StackPanel IsItemsHost="True"/>
                                     </Border>
                                 </Popup>
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
+                            <!-- Top-level header: no icon, no arrow, popup opens below -->
                             <Trigger Property="Role" Value="TopLevelHeader">
-                                <Setter TargetName="Popup" Property="Placement" Value="Bottom"/>
-                                <Setter TargetName="Arrow" Property="Visibility" Value="Collapsed"/>
+                                <Setter TargetName="Icon"      Property="Visibility" Value="Collapsed"/>
+                                <Setter TargetName="CheckMark" Property="Visibility" Value="Collapsed"/>
+                                <Setter TargetName="Arrow"     Property="Visibility" Value="Collapsed"/>
+                                <Setter TargetName="Gesture"   Property="Visibility" Value="Collapsed"/>
+                                <Setter TargetName="Popup"     Property="Placement"  Value="Bottom"/>
+                                <Setter TargetName="HeaderHost" Property="Margin"    Value="8,5,8,5"/>
                             </Trigger>
-                            <Trigger Property="HasItems" Value="True">
+                            <!-- Submenu item with children: show arrow -->
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="HasItems" Value="True"/>
+                                    <Condition Property="Role"     Value="SubmenuHeader"/>
+                                </MultiTrigger.Conditions>
                                 <Setter TargetName="Arrow" Property="Visibility" Value="Visible"/>
-                            </Trigger>
+                            </MultiTrigger>
+                            <!-- Highlight -->
                             <Trigger Property="IsHighlighted" Value="True">
                                 <Setter TargetName="bd" Property="Background" Value="{DynamicResource MenuHighlightBrush}"/>
                             </Trigger>
+                            <!-- Checked state -->
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="HeaderHost" Property="TextElement.FontWeight" Value="Bold"/>
+                                <Setter TargetName="CheckMark" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="Icon"      Property="Visibility" Value="Collapsed"/>
+                            </Trigger>
+                            <!-- Disabled -->
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -205,8 +257,7 @@
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter ContentSource="Header"
                                               HorizontalAlignment="Center"
-                                              VerticalAlignment="Center"
-                                              TextElement.Foreground="{TemplateBinding Foreground}"/>
+                                              VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsSelected" Value="True">
@@ -240,25 +291,25 @@
     <DockPanel Background="{DynamicResource BackgroundBrush}">
 
         <!-- ── Menu bar ──────────────────────────────────────────────── -->
-        <Menu DockPanel.Dock="Top">
+        <Menu DockPanel.Dock="Top" Grid.IsSharedSizeScope="True">
             <MenuItem x:Name="MenuFile" Header="_File">
-                <MenuItem x:Name="MenuOpen"  Header="_Open..."        InputGestureText="Ctrl+O" Click="MenuOpen_Click"/>
+                <MenuItem x:Name="MenuOpen"  Header="_Open..."        InputGestureText="Ctrl+O" Click="MenuOpen_Click"><MenuItem.Icon><TextBlock Text="📂" FontSize="13" VerticalAlignment="Center" HorizontalAlignment="Center"/></MenuItem.Icon></MenuItem>
                 <Separator/>
                 <MenuItem x:Name="MenuSave"  Header="_Save Metadata"  InputGestureText="Ctrl+S"
-                          Click="MenuSave_Click" IsEnabled="False"/>
+                          Click="MenuSave_Click" IsEnabled="False"><MenuItem.Icon><TextBlock Text="💾" FontSize="13" VerticalAlignment="Center" HorizontalAlignment="Center"/></MenuItem.Icon></MenuItem>
                 <Separator/>
-                <MenuItem x:Name="MenuExit"  Header="_Exit"           Click="MenuExit_Click"/>
+                <MenuItem x:Name="MenuExit"  Header="_Exit"           Click="MenuExit_Click"><MenuItem.Icon><TextBlock Text="🚪" FontSize="13" VerticalAlignment="Center" HorizontalAlignment="Center"/></MenuItem.Icon></MenuItem>
             </MenuItem>
             <MenuItem x:Name="MenuLanguage" Header="_Language"/>
             <MenuItem x:Name="MenuView"     Header="_View">
-                <MenuItem x:Name="MenuThemeSystem" Header="_System theme" Tag="System" Click="MenuTheme_Click"/>
-                <MenuItem x:Name="MenuThemeLight"  Header="_Light theme"  Tag="Light"  Click="MenuTheme_Click"/>
-                <MenuItem x:Name="MenuThemeDark"   Header="_Dark theme"   Tag="Dark"   Click="MenuTheme_Click"/>
+                <MenuItem x:Name="MenuThemeSystem" Header="_System theme" Tag="System" Click="MenuTheme_Click"><MenuItem.Icon><TextBlock Text="🖥" FontSize="13" VerticalAlignment="Center" HorizontalAlignment="Center"/></MenuItem.Icon></MenuItem>
+                <MenuItem x:Name="MenuThemeLight"  Header="_Light theme"  Tag="Light"  Click="MenuTheme_Click"><MenuItem.Icon><TextBlock Text="☀" FontSize="13" VerticalAlignment="Center" HorizontalAlignment="Center"/></MenuItem.Icon></MenuItem>
+                <MenuItem x:Name="MenuThemeDark"   Header="_Dark theme"   Tag="Dark"   Click="MenuTheme_Click"><MenuItem.Icon><TextBlock Text="🌙" FontSize="13" VerticalAlignment="Center" HorizontalAlignment="Center"/></MenuItem.Icon></MenuItem>
             </MenuItem>
             <MenuItem x:Name="MenuHelp" Header="_Help">
-                <MenuItem x:Name="MenuSettings" Header="_Settings" Click="MenuSettings_Click"/>
+                <MenuItem x:Name="MenuSettings" Header="_Settings" Click="MenuSettings_Click"><MenuItem.Icon><TextBlock Text="⚙" FontSize="13" VerticalAlignment="Center" HorizontalAlignment="Center"/></MenuItem.Icon></MenuItem>
                 <Separator/>
-                <MenuItem x:Name="MenuAbout" Header="_About" Click="MenuAbout_Click"/>
+                <MenuItem x:Name="MenuAbout" Header="_About" Click="MenuAbout_Click"><MenuItem.Icon><TextBlock Text="ℹ" FontSize="13" VerticalAlignment="Center" HorizontalAlignment="Center"/></MenuItem.Icon></MenuItem>
             </MenuItem>
         </Menu>
 
